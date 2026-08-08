@@ -1,0 +1,3 @@
+@echo off
+echo Starting Salary Slip Generator...
+python src/main.py

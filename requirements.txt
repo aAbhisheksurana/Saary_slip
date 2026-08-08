@@ -1,0 +1,11 @@
+PyQt6>=6.6.0
+PyQt6-sip>=13.6.0
+SQLAlchemy>=2.0.0
+ReportLab>=4.0.0
+Pillow>=10.3.0
+python-dateutil>=2.8.0
+python-dotenv>=1.0.0
+pytz>=2023.3
+pandas>=2.0.0
+openpyxl>=3.0.0
+pyinstaller>=6.0.0
