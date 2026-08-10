@@ -124,6 +124,19 @@ class MainWindow(QMainWindow):
         exit_action = file_menu.addAction("Exit")
         exit_action.triggered.connect(self.close)
 
+        # View Menu (Theme Switcher)
+        view_menu = menubar.addMenu("View")
+        theme_menu = view_menu.addMenu("🎨 Appearance / Theme")
+
+        light_action = theme_menu.addAction("☀️ Light Mode")
+        light_action.triggered.connect(lambda: self._set_theme("light"))
+
+        dark_action = theme_menu.addAction("🌙 Dark Mode")
+        dark_action.triggered.connect(lambda: self._set_theme("dark"))
+
+        system_action = theme_menu.addAction("💻 System Default")
+        system_action.triggered.connect(lambda: self._set_theme("system"))
+
         # Reports menu
         reports_menu = menubar.addMenu("Reports")
         tds_action = reports_menu.addAction("📊 TDS Compliance Sheet...")
@@ -133,6 +146,13 @@ class MainWindow(QMainWindow):
         help_menu = menubar.addMenu("Help")
         about_action = help_menu.addAction("About")
         about_action.triggered.connect(self._show_about)
+
+    def _set_theme(self, theme_name: str):
+        """Switch application theme live."""
+        from app.utils.theme_manager import ThemeManager
+        ThemeManager.apply_theme(theme_name)
+        mode_label = "Dark Mode 🌙" if theme_name == "dark" else ("Light Mode ☀️" if theme_name == "light" else "System Default 💻")
+        self.statusBar().showMessage(f"Theme switched to {mode_label}", 3000)
 
     def _open_tds_dialog(self):
         """Open TDS Compliance dialog."""

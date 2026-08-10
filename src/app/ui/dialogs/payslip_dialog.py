@@ -119,6 +119,21 @@ class ManualPayslipDialog(QDialog):
         self.deductions_table.setHorizontalHeaderLabels(["Deduction", "Amount (₹)"])
         layout.addWidget(self.deductions_table)
 
+        # Attendance / Working Days Section (Optional)
+        layout.addWidget(QLabel(""))
+        layout.addWidget(QLabel("Attendance / Working Days (Optional):"))
+        workdays_layout = QHBoxLayout()
+        workdays_layout.addWidget(QLabel("Total Working Days:"))
+        self.total_working_days_input = QLineEdit()
+        self.total_working_days_input.setPlaceholderText("e.g. 30 (Optional)")
+        workdays_layout.addWidget(self.total_working_days_input)
+
+        workdays_layout.addWidget(QLabel("Days Worked:"))
+        self.days_worked_input = QLineEdit()
+        self.days_worked_input.setPlaceholderText("e.g. 26 (Optional)")
+        workdays_layout.addWidget(self.days_worked_input)
+        layout.addLayout(workdays_layout)
+
         # Advance Management
         layout.addWidget(QLabel(""))
         layout.addWidget(QLabel("Advance Management:"))
@@ -149,17 +164,19 @@ class ManualPayslipDialog(QDialog):
         summary_layout.addWidget(QLabel("Total Allowances (₹):"))
         self.total_allowances_label = QLineEdit()
         self.total_allowances_label.setReadOnly(True)
+        self.total_allowances_label.setStyleSheet("font-weight: bold;")
         summary_layout.addWidget(self.total_allowances_label)
 
         summary_layout.addWidget(QLabel("Total Deductions (₹):"))
         self.total_deductions_label = QLineEdit()
         self.total_deductions_label.setReadOnly(True)
+        self.total_deductions_label.setStyleSheet("font-weight: bold;")
         summary_layout.addWidget(self.total_deductions_label)
 
         summary_layout.addWidget(QLabel("Net Pay (₹):"))
         self.net_pay_label = QLineEdit()
         self.net_pay_label.setReadOnly(True)
-        self.net_pay_label.setStyleSheet("background-color: #e8f5e9; font-weight: bold;")
+        self.net_pay_label.setStyleSheet("background-color: #d4edda; color: #155724; font-weight: bold; font-size: 13px; border: 1px solid #c3e6cb; border-radius: 3px; padding: 2px 5px;")
         summary_layout.addWidget(self.net_pay_label)
         layout.addLayout(summary_layout)
 
@@ -503,6 +520,8 @@ class ManualPayslipDialog(QDialog):
             "advance_deduction": Decimal(self.adv_deduction_input.text() or "0"),
             "advance_balance": Decimal(self.adv_balance_label.text().replace(',', '') or "0"),
             "basic_pay": self.basic_pay,
+            "total_working_days": self.total_working_days_input.text().strip(),
+            "days_worked": self.days_worked_input.text().strip(),
         }
 
         return allowances, deductions, adv_data

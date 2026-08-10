@@ -90,6 +90,8 @@ class PayslipService:
                 curr_adv = adv_data.get("current_advance", 0) if adv_data else 0
                 adv_ded = adv_data.get("advance_deduction", 0) if adv_data else 0
                 adv_bal = adv_data.get("advance_balance", 0) if adv_data else 0
+                tot_wd = str(adv_data.get("total_working_days", "")).strip() if adv_data else ""
+                days_w = str(adv_data.get("days_worked", "")).strip() if adv_data else ""
 
                 payslip = repo.create(
                     firm_id=firm_id,
@@ -107,6 +109,8 @@ class PayslipService:
                     current_advance=curr_adv,
                     advance_deduction=adv_ded,
                     advance_balance=adv_bal,
+                    total_working_days=tot_wd,
+                    days_worked=days_w,
                 )
 
                 # Create line items
@@ -187,6 +191,8 @@ class PayslipService:
                     "current_advance": float(getattr(payslip, "current_advance", 0)),
                     "advance_deduction": float(getattr(payslip, "advance_deduction", 0)),
                     "advance_balance": float(getattr(payslip, "advance_balance", 0)),
+                    "total_working_days": getattr(payslip, "total_working_days", "") or "",
+                    "days_worked": getattr(payslip, "days_worked", "") or "",
                 }
 
                 firm_data = {
@@ -211,6 +217,11 @@ class PayslipService:
                     "pan_number": employee.pan_number,
                     "gst_number": getattr(employee, "gst_number", None),
                     "state": getattr(employee, "state", None),
+                    "address": getattr(employee, "address", None),
+                    "bank_name": getattr(employee, "bank_name", None),
+                    "account_number": getattr(employee, "account_number", None),
+                    "ifsc_code": getattr(employee, "ifsc_code", None),
+                    "account_holder_name": getattr(employee, "account_holder_name", None),
                     "employee_type": employee.employee_type.value if hasattr(employee.employee_type, 'value') else str(employee.employee_type),
                     "tax_regime": getattr(employee, "tax_regime", "Old"),
                 }
@@ -370,9 +381,9 @@ class PayslipService:
     def get_payslip(payslip_id: int) -> Optional[PayslipGeneration]:
         """Get a payslip by ID."""
         try:
-            session = get_session()
-            repo = PayslipRepository(session)
-            return repo.get_by_id(payslip_id)
+            with session_scope() as session:
+                repo = PayslipRepository(session)
+                return repo.get_by_id(payslip_id)
         except Exception as e:
             logger.error(f"Error fetching payslip: {e}")
             return None
@@ -381,9 +392,9 @@ class PayslipService:
     def get_latest_payslip_by_employee(firm_id: int, employee_id: int) -> Optional[PayslipGeneration]:
         """Get the latest payslip for an employee."""
         try:
-            session = get_session()
-            repo = PayslipRepository(session)
-            return repo.get_latest_payslip(firm_id, employee_id)
+            with session_scope() as session:
+                repo = PayslipRepository(session)
+                return repo.get_latest_payslip(firm_id, employee_id)
         except Exception as e:
             logger.error(f"Error fetching latest payslip: {e}")
             return None
@@ -392,12 +403,12 @@ class PayslipService:
     def check_payslip_exists(firm_id: int, employee_id: int, month: int, year: int) -> Optional[int]:
         """Check if a payslip exists and return its ID."""
         try:
-            session = get_session()
-            repo = PayslipRepository(session)
-            existing = repo.get_by_month_year(firm_id, employee_id, month, year)
-            if existing:
-                return existing.id
-            return None
+            with session_scope() as session:
+                repo = PayslipRepository(session)
+                existing = repo.get_by_month_year(firm_id, employee_id, month, year)
+                if existing:
+                    return existing.id
+                return None
         except Exception as e:
             logger.error(f"Error checking payslip existence: {e}")
             return None
@@ -408,9 +419,9 @@ class PayslipService:
     ) -> List[PayslipGeneration]:
         """Get all payslips for an employee."""
         try:
-            session = get_session()
-            repo = PayslipRepository(session)
-            return repo.get_by_firm_and_employee(firm_id, employee_id)
+            with session_scope() as session:
+                repo = PayslipRepository(session)
+                return repo.get_by_firm_and_employee(firm_id, employee_id)
         except Exception as e:
             logger.error(f"Error fetching payslips: {e}")
             return []

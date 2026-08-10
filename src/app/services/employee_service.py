@@ -83,9 +83,9 @@ class EmployeeService:
     def get_employee(employee_id: int) -> Optional[Employee]:
         """Get an employee by ID."""
         try:
-            session = get_session()
-            repo = EmployeeRepository(session)
-            return repo.get_by_id(employee_id)
+            with session_scope() as session:
+                repo = EmployeeRepository(session)
+                return repo.get_by_id(employee_id)
         except Exception as e:
             logger.error(f"Error fetching employee: {e}")
             return None
@@ -94,9 +94,9 @@ class EmployeeService:
     def get_employees_by_firm(firm_id: int) -> List[Employee]:
         """Get all employees of a firm."""
         try:
-            session = get_session()
-            repo = EmployeeRepository(session)
-            return repo.get_by_firm(firm_id)
+            with session_scope() as session:
+                repo = EmployeeRepository(session)
+                return repo.get_by_firm(firm_id)
         except Exception as e:
             logger.error(f"Error fetching employees: {e}")
             return []
@@ -133,9 +133,9 @@ class EmployeeService:
     def get_active_employees_by_firm(firm_id: int) -> List[Employee]:
         """Get all active employees of a firm."""
         try:
-            session = get_session()
-            repo = EmployeeRepository(session)
-            return repo.get_active_by_firm(firm_id)
+            with session_scope() as session:
+                repo = EmployeeRepository(session)
+                return repo.get_active_by_firm(firm_id)
         except Exception as e:
             logger.error(f"Error fetching active employees: {e}")
             return []
@@ -210,9 +210,9 @@ class EmployeeService:
     def get_employee_count(firm_id: int) -> int:
         """Get count of employees in a firm."""
         try:
-            session = get_session()
-            repo = EmployeeRepository(session)
-            return repo.count_by_firm(firm_id)
+            with session_scope() as session:
+                repo = EmployeeRepository(session)
+                return repo.count_by_firm(firm_id)
         except Exception as e:
             logger.error(f"Error counting employees: {e}")
             return 0

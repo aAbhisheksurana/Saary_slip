@@ -103,6 +103,27 @@ class SettingsTab(QWidget):
         except Exception as e:
             logger.error(f"Error getting firm count: {e}")
 
+        # Theme / Appearance Selection
+        layout.addWidget(QLabel(""))
+        layout.addWidget(QLabel("Appearance / Theme Settings"))
+        
+        theme_layout = QHBoxLayout()
+        theme_layout.addWidget(QLabel("App Theme Mode:"))
+        self.theme_combo = QComboBox()
+        self.theme_combo.addItem("System Default 💻", "system")
+        self.theme_combo.addItem("Light Mode ☀️", "light")
+        self.theme_combo.addItem("Dark Mode 🌙", "dark")
+
+        from app.utils.theme_manager import ThemeManager
+        saved_theme = ThemeManager.get_saved_theme()
+        idx = self.theme_combo.findData(saved_theme)
+        if idx >= 0:
+            self.theme_combo.setCurrentIndex(idx)
+
+        self.theme_combo.currentIndexChanged.connect(self.on_theme_changed)
+        theme_layout.addWidget(self.theme_combo)
+        layout.addLayout(theme_layout)
+
         layout.addStretch()
 
         save_btn = QPushButton("Save Settings")
@@ -307,3 +328,9 @@ class SettingsTab(QWidget):
             except Exception as e:
                 logger.error(f"Error clearing PDFs: {e}")
                 QMessageBox.critical(self, "Error", f"Error clearing PDFs: {e}")
+
+    def on_theme_changed(self):
+        """Handle theme dropdown change."""
+        theme_data = self.theme_combo.currentData()
+        from app.utils.theme_manager import ThemeManager
+        ThemeManager.apply_theme(theme_data)

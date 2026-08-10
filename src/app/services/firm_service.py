@@ -84,9 +84,9 @@ class FirmService:
     def get_firm(firm_id: int) -> Optional[Firm]:
         """Get a firm by ID."""
         try:
-            session = get_session()
-            repo = FirmRepository(session)
-            return repo.get_by_id(firm_id)
+            with session_scope() as session:
+                repo = FirmRepository(session)
+                return repo.get_by_id(firm_id)
         except Exception as e:
             logger.error(f"Error fetching firm: {e}")
             return None
@@ -95,9 +95,9 @@ class FirmService:
     def get_all_firms() -> List[Firm]:
         """Get all firms."""
         try:
-            session = get_session()
-            repo = FirmRepository(session)
-            return repo.get_all()
+            with session_scope() as session:
+                repo = FirmRepository(session)
+                return repo.get_all()
         except Exception as e:
             logger.error(f"Error fetching firms: {e}")
             return []

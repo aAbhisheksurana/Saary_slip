@@ -51,6 +51,12 @@ class Employee(BaseModel):
     aadhar_number = Column(String(20), nullable=True)
     gst_number = Column(String(20), nullable=True)
 
+    # Bank details
+    bank_name = Column(String(255), nullable=True)
+    account_number = Column(String(50), nullable=True)
+    ifsc_code = Column(String(20), nullable=True)
+    account_holder_name = Column(String(255), nullable=True)
+
     # Employment details
     employee_type = Column(
         Enum(EmployeeType), default=EmployeeType.EMPLOYEE, nullable=False

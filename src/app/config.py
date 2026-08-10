@@ -12,8 +12,10 @@ class Config:
     if getattr(sys, 'frozen', False):
         # Running inside PyInstaller bundle (.exe)
         BASE_DIR = Path(sys.executable).parent
+        BUNDLE_DIR = Path(getattr(sys, '_MEIPASS', BASE_DIR))
     else:
         BASE_DIR = Path(__file__).parent.parent.parent
+        BUNDLE_DIR = BASE_DIR
 
     DATA_DIR = BASE_DIR / "data"
     DATABASE_PATH = DATA_DIR / "salary_slip.db"
@@ -22,9 +24,12 @@ class Config:
     SPLASH_LOGO_PATH = LOGOS_DIR / "askin_softech_logo.png"
 
     # Ensure directories exist
-    DATA_DIR.mkdir(exist_ok=True)
-    PDF_OUTPUT_DIR.mkdir(exist_ok=True)
-    LOGOS_DIR.mkdir(exist_ok=True)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    PDF_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    LOGOS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not SPLASH_LOGO_PATH.exists() and (BUNDLE_DIR / "data" / "logos" / "askin_softech_logo.png").exists():
+        SPLASH_LOGO_PATH = BUNDLE_DIR / "data" / "logos" / "askin_softech_logo.png"
 
     # Database
     DATABASE_URI = f"sqlite:///{DATABASE_PATH}"
