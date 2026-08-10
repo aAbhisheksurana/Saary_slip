@@ -53,6 +53,29 @@ def main():
         qt_app.setApplicationName(Config.APP_TITLE)
         qt_app.setApplicationVersion(Config.APP_VERSION)
 
+        # Set app icon for taskbar & titlebar
+        from PyQt6.QtGui import QIcon
+        base_dir = Path(__file__).parent.parent
+        icon_path = base_dir / "app_icon.png"
+        if not icon_path.exists():
+            icon_path = base_dir / "data" / "app_icon.png"
+
+        if icon_path.exists():
+            app_icon = QIcon(str(icon_path))
+            qt_app.setWindowIcon(app_icon)
+
+        # Apply saved user theme preference (Dark Mode / Light Mode / System)
+        from app.utils.theme_manager import ThemeManager
+        ThemeManager.apply_theme()
+
+        # Windows AppUserModelID for taskbar icon grouping
+        if sys.platform == 'win32':
+            import ctypes
+            try:
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AskinSoftech.SalarySlipGenerator.1.0")
+            except Exception:
+                pass
+
         # 1. Show Splash Screen with Askin Softech logo
         splash = SplashScreen()
         splash.show()
@@ -85,11 +108,24 @@ def main():
         sys.exit(qt_app.exec())
 
     except ImportError as e:
-        print(f"Error: Required dependencies not installed. {e}")
-        print("Please run: pip install -r requirements.txt")
+        logger.error(f"ImportError during startup: {e}")
+        try:
+            from PyQt6.QtWidgets import QApplication, QMessageBox
+            if not QApplication.instance():
+                app = QApplication(sys.argv)
+            QMessageBox.critical(None, "Dependency Error", f"Required dependencies not installed:\n\n{e}\n\nPlease run Setup.bat to install required packages.")
+        except Exception:
+            print(f"Error: Required dependencies not installed. {e}")
         sys.exit(1)
     except Exception as e:
-        print(f"Fatal error: {e}")
+        logger.exception(f"Fatal error during main execution: {e}")
+        try:
+            from PyQt6.QtWidgets import QApplication, QMessageBox
+            if not QApplication.instance():
+                app = QApplication(sys.argv)
+            QMessageBox.critical(None, "Fatal Startup Error", f"Failed to launch Salary Slip Generator:\n\n{e}\n\nPlease check logs for details or run Setup.bat.")
+        except Exception:
+            print(f"Fatal error: {e}")
         sys.exit(1)
 
 

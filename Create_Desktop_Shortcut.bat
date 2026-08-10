@@ -5,21 +5,30 @@ echo  Creating Desktop Shortcut Icon for Salary Slip Generator...
 echo ============================================================
 echo.
 
-set "EXE_PATH=%~dp0dist\SalarySlipGenerator\SalarySlipGenerator.exe"
-set "SHORTCUT_PATH=%USERPROFILE%\Desktop\Salary Slip Generator.lnk"
-set "WORK_DIR=%~dp0dist\SalarySlipGenerator"
+cd /d "%~dp0"
 
-if not exist "%EXE_PATH%" (
-    echo [INFO] Standalone EXE not found. Building it now...
-    python build_exe.py
+set "VENV_PYTHON=%~dp0venv\Scripts\python.exe"
+
+if exist "%VENV_PYTHON%" (
+    if exist "%~dp0create_shortcut.py" (
+        "%VENV_PYTHON%" "%~dp0create_shortcut.py"
+        goto :done
+    )
 )
 
-powershell -Command "$s=(New-Object -COM WScript.Shell).CreateShortcut('%SHORTCUT_PATH%'); $s.TargetPath='%EXE_PATH%'; $s.WorkingDirectory='%WORK_DIR%'; $s.Save()"
+set "PYTHONW_PATH=%~dp0venv\Scripts\pythonw.exe"
+set "MAIN_PY=%~dp0src\main.py"
+set "ICON_PATH=%~dp0app_icon.ico"
 
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath('Desktop'); $s=(New-Object -COM WScript.Shell).CreateShortcut(\"$d\Salary Slip Generator.lnk\"); $s.TargetPath='%PYTHONW_PATH%'; $s.Arguments='\"%MAIN_PY%\"'; $s.WorkingDirectory='%~dp0'; if(Test-Path '%ICON_PATH%'){$s.IconLocation='%ICON_PATH%'}; $s.Save()"
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=Join-Path $env:USERPROFILE 'OneDrive\Desktop'; if(Test-Path $d){ $s=(New-Object -COM WScript.Shell).CreateShortcut(\"$d\Salary Slip Generator.lnk\"); $s.TargetPath='%PYTHONW_PATH%'; $s.Arguments='\"%MAIN_PY%\"'; $s.WorkingDirectory='%~dp0'; if(Test-Path '%ICON_PATH%'){$s.IconLocation='%ICON_PATH%'}; $s.Save() }"
+
+:done
 echo.
 echo ============================================================
 echo SUCCESS! Desktop shortcut 'Salary Slip Generator' created!
-echo You can now start the application anytime directly from your Desktop with 1 click.
+echo You can now start the application anytime directly from your Desktop.
 echo ============================================================
 echo.
 pause

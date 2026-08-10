@@ -48,6 +48,7 @@ htmlcov/
 # Application data (should not be in version control)
 data/
 logs/
+output/
 
 # Environment variables
 .env.local

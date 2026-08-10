@@ -394,6 +394,18 @@ class PDFGenerator:
             [Paragraph(name_label, s_normal), name_p, Paragraph("PAN:", s_normal), pan_p],
             [Paragraph("Designation:", s_normal), desig_p, Paragraph(right_label, s_normal), right_val_p],
         ]
+
+        total_wd = str(payslip_data.get("total_working_days", "") or "").strip()
+        days_w = str(payslip_data.get("days_worked", "") or "").strip()
+
+        if total_wd or days_w:
+            t3_data.append([
+                Paragraph("Total Working Days:", s_normal),
+                Paragraph(total_wd if total_wd else "-", s_center),
+                Paragraph("Days Worked:", s_normal),
+                Paragraph(days_w if days_w else "-", s_center)
+            ])
+
         t3_widths = [avail_width * 0.25, avail_width * 0.25, avail_width * 0.25, avail_width * 0.25]
         t3 = Table(t3_data, colWidths=t3_widths)
         t3.setStyle(TableStyle([
@@ -872,17 +884,20 @@ class PDFGenerator:
         else:
             firm_bank_str = "-"
 
+        p_acc_holder = (party_data.get("account_holder_name", "") or "").strip()
         p_bank_name = (party_data.get("bank_name", "") or "").strip()
         p_ac_no = (party_data.get("account_number", "") or "").strip()
         p_ifsc = (party_data.get("ifsc_code", "") or "").strip()
 
-        if p_bank_name or p_ac_no:
+        if p_acc_holder or p_bank_name or p_ac_no:
             p_details = []
             if p_ac_no:
                 p_details.append(f"A/C: {p_ac_no}")
             if p_ifsc:
                 p_details.append(f"IFSC: {p_ifsc}")
-            party_bank_str = f"{p_bank_name} ({', '.join(p_details)})" if (p_bank_name and p_details) else (p_bank_name or f"A/C: {p_ac_no}")
+            
+            header_title = f"{p_acc_holder} - {p_bank_name}" if (p_acc_holder and p_bank_name) else (p_acc_holder or p_bank_name)
+            party_bank_str = f"{header_title} ({', '.join(p_details)})" if p_details else header_title
         else:
             party_bank_str = "-"
 

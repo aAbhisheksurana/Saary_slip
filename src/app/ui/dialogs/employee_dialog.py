@@ -12,6 +12,8 @@ from PyQt6.QtWidgets import (
     QSpinBox,
     QPushButton,
     QMessageBox,
+    QScrollArea,
+    QWidget,
 )
 from PyQt6.QtCore import Qt
 
@@ -30,12 +32,30 @@ class AddEmployeeDialog(QDialog):
 
         title_text = "Add Freelancer / Supplier" if self.is_non_employee else "Add Employee"
         self.setWindowTitle(title_text)
-        self.setGeometry(100, 100, 500, 600)
+        self.setGeometry(100, 100, 520, 680)
         self.init_ui()
 
     def init_ui(self):
         """Initialize dialog UI."""
-        layout = QVBoxLayout()
+        main_layout = QVBoxLayout(self)
+
+        # Scroll Area for clean scrollable form
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_content = QWidget()
+        layout = QVBoxLayout(scroll_content)
+
+        # Firm Name Banner at top
+        if self.firm_id:
+            try:
+                from app.services import FirmService
+                firm = FirmService.get_firm(self.firm_id)
+                if firm:
+                    firm_banner = QLabel(f"🏢 <b>Firm / Company:</b> {firm.name}")
+                    firm_banner.setStyleSheet("font-size: 13px; font-weight: bold; background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; border-radius: 4px; padding: 6px 10px; margin-bottom: 8px;")
+                    layout.addWidget(firm_banner)
+            except Exception as e:
+                logger.error(f"Error loading firm name for banner: {e}")
 
         # Name
         layout.addWidget(QLabel("Name *"))
@@ -110,6 +130,29 @@ class AddEmployeeDialog(QDialog):
         self.pan_input = QLineEdit()
         layout.addWidget(self.pan_input)
 
+        # Bank Details Section
+        layout.addWidget(QLabel("<b>Beneficiary Bank Details:</b>"))
+        
+        layout.addWidget(QLabel("Account Holder Name"))
+        self.account_holder_name_input = QLineEdit()
+        self.account_holder_name_input.setPlaceholderText("e.g. Rahul Sharma")
+        layout.addWidget(self.account_holder_name_input)
+
+        layout.addWidget(QLabel("Bank Name"))
+        self.bank_name_input = QLineEdit()
+        self.bank_name_input.setPlaceholderText("e.g. HDFC Bank, ICICI Bank")
+        layout.addWidget(self.bank_name_input)
+
+        layout.addWidget(QLabel("Account Number"))
+        self.account_number_input = QLineEdit()
+        self.account_number_input.setPlaceholderText("e.g. 5010023456789")
+        layout.addWidget(self.account_number_input)
+
+        layout.addWidget(QLabel("IFSC Code"))
+        self.ifsc_code_input = QLineEdit()
+        self.ifsc_code_input.setPlaceholderText("e.g. HDFC0001234")
+        layout.addWidget(self.ifsc_code_input)
+
         # Email
         layout.addWidget(QLabel("Email"))
         self.email_input = QLineEdit()
@@ -120,6 +163,9 @@ class AddEmployeeDialog(QDialog):
         self.phone_input = QLineEdit()
         layout.addWidget(self.phone_input)
 
+        scroll_area.setWidget(scroll_content)
+        main_layout.addWidget(scroll_area)
+
         # Buttons
         button_layout = QHBoxLayout()
         save_btn = QPushButton("Save")
@@ -129,9 +175,7 @@ class AddEmployeeDialog(QDialog):
 
         button_layout.addWidget(save_btn)
         button_layout.addWidget(cancel_btn)
-        layout.addLayout(button_layout)
-
-        self.setLayout(layout)
+        main_layout.addLayout(button_layout)
 
         if not self.is_non_employee:
             self.type_combo.currentTextChanged.connect(self.on_employee_type_changed)
@@ -185,6 +229,10 @@ class AddEmployeeDialog(QDialog):
             "state": self.state_input.text(),
             "address": self.address_input.text(),
             "pan_number": self.pan_input.text(),
+            "account_holder_name": self.account_holder_name_input.text(),
+            "bank_name": self.bank_name_input.text(),
+            "account_number": self.account_number_input.text(),
+            "ifsc_code": self.ifsc_code_input.text(),
             "email": self.email_input.text(),
             "phone": self.phone_input.text(),
         }
@@ -202,13 +250,31 @@ class EditEmployeeDialog(QDialog):
         self.is_non_employee = str(emp_type_val).strip().lower() not in ("employee", "intern")
 
         self.setWindowTitle(f"Edit {'Party' if self.is_non_employee else 'Employee'} - {employee.name}")
-        self.setGeometry(100, 100, 500, 600)
+        self.setGeometry(100, 100, 520, 680)
         self.init_ui()
         self.populate_data()
 
     def init_ui(self):
         """Initialize dialog UI."""
-        layout = QVBoxLayout()
+        main_layout = QVBoxLayout(self)
+
+        # Scroll Area
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_content = QWidget()
+        layout = QVBoxLayout(scroll_content)
+
+        # Firm Name Banner at top
+        if self.employee and getattr(self.employee, 'firm_id', None):
+            try:
+                from app.services import FirmService
+                firm = FirmService.get_firm(self.employee.firm_id)
+                if firm:
+                    firm_banner = QLabel(f"🏢 <b>Firm / Company:</b> {firm.name}")
+                    firm_banner.setStyleSheet("font-size: 13px; font-weight: bold; background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; border-radius: 4px; padding: 6px 10px; margin-bottom: 8px;")
+                    layout.addWidget(firm_banner)
+            except Exception as e:
+                logger.error(f"Error loading firm name for banner: {e}")
 
         # Name
         layout.addWidget(QLabel("Name *"))
@@ -281,6 +347,29 @@ class EditEmployeeDialog(QDialog):
         self.pan_input = QLineEdit()
         layout.addWidget(self.pan_input)
 
+        # Bank Details Section
+        layout.addWidget(QLabel("<b>Beneficiary Bank Details:</b>"))
+
+        layout.addWidget(QLabel("Account Holder Name"))
+        self.account_holder_name_input = QLineEdit()
+        self.account_holder_name_input.setPlaceholderText("e.g. Rahul Sharma")
+        layout.addWidget(self.account_holder_name_input)
+
+        layout.addWidget(QLabel("Bank Name"))
+        self.bank_name_input = QLineEdit()
+        self.bank_name_input.setPlaceholderText("e.g. HDFC Bank, ICICI Bank")
+        layout.addWidget(self.bank_name_input)
+
+        layout.addWidget(QLabel("Account Number"))
+        self.account_number_input = QLineEdit()
+        self.account_number_input.setPlaceholderText("e.g. 5010023456789")
+        layout.addWidget(self.account_number_input)
+
+        layout.addWidget(QLabel("IFSC Code"))
+        self.ifsc_code_input = QLineEdit()
+        self.ifsc_code_input.setPlaceholderText("e.g. HDFC0001234")
+        layout.addWidget(self.ifsc_code_input)
+
         # Email
         layout.addWidget(QLabel("Email"))
         self.email_input = QLineEdit()
@@ -297,6 +386,9 @@ class EditEmployeeDialog(QDialog):
         self.status_combo.addItems(["Active", "Inactive"])
         layout.addWidget(self.status_combo)
 
+        scroll_area.setWidget(scroll_content)
+        main_layout.addWidget(scroll_area)
+
         # Buttons
         button_layout = QHBoxLayout()
         save_btn = QPushButton("Save")
@@ -306,9 +398,7 @@ class EditEmployeeDialog(QDialog):
 
         button_layout.addWidget(save_btn)
         button_layout.addWidget(cancel_btn)
-        layout.addLayout(button_layout)
-
-        self.setLayout(layout)
+        main_layout.addLayout(button_layout)
 
         if not self.is_non_employee:
             self.type_combo.currentTextChanged.connect(self.on_employee_type_changed)
@@ -351,6 +441,10 @@ class EditEmployeeDialog(QDialog):
         self.state_input.setText(getattr(self.employee, 'state', '') or "")
         self.address_input.setText(getattr(self.employee, 'address', '') or "")
         self.pan_input.setText(self.employee.pan_number or "")
+        self.account_holder_name_input.setText(getattr(self.employee, 'account_holder_name', '') or "")
+        self.bank_name_input.setText(getattr(self.employee, 'bank_name', '') or "")
+        self.account_number_input.setText(getattr(self.employee, 'account_number', '') or "")
+        self.ifsc_code_input.setText(getattr(self.employee, 'ifsc_code', '') or "")
         self.email_input.setText(self.employee.email or "")
         self.phone_input.setText(self.employee.phone or "")
         status = "Active" if self.employee.is_active else "Inactive"
@@ -382,6 +476,10 @@ class EditEmployeeDialog(QDialog):
             "state": self.state_input.text(),
             "address": self.address_input.text(),
             "pan_number": self.pan_input.text(),
+            "account_holder_name": self.account_holder_name_input.text(),
+            "bank_name": self.bank_name_input.text(),
+            "account_number": self.account_number_input.text(),
+            "ifsc_code": self.ifsc_code_input.text(),
             "email": self.email_input.text(),
             "phone": self.phone_input.text(),
             "is_active": self.status_combo.currentText() == "Active",

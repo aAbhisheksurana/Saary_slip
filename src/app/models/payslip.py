@@ -42,6 +42,10 @@ class PayslipGeneration(BaseModel):
     advance_deduction = Column(Numeric(12, 2), default=0)
     advance_balance = Column(Numeric(12, 2), default=0)
 
+    # Attendance / Working days
+    total_working_days = Column(String(20), nullable=True)
+    days_worked = Column(String(20), nullable=True)
+
     # Calculation mode
     calculation_mode = Column(
         Enum(CalculationMode), default=CalculationMode.MANUAL, nullable=False
